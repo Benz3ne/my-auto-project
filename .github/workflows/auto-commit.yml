@@ -1,0 +1,35 @@
+name: Auto Commit
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  auto-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Configure Git
+        run: |
+          git config user.name "Ben"
+          git config user.email "benjamingreglarson@gmail.com"
+          
+      - name: Check for changes
+        id: check
+        run: |
+          if [[ -n $(git status --porcelain) ]]; then
+            echo "changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "changes=false" >> $GITHUB_OUTPUT
+          fi
+          
+      - name: Commit and push changes
+        if: steps.check.outputs.changes == 'true'
+        run: |
+          git add .
+          git commit -m "🤖 Auto-commit: $(date '+%Y-%m-%d %H:%M:%S')"
+          git push
